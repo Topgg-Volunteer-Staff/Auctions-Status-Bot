@@ -173,12 +173,18 @@ export const execute = async (
     }
   }
 
+  // The public listing only resolves once the entity has been approved;
+  // for DRAFT / IN_REVIEW entities the link would 404, so leave it out.
+  const publicPageLine =
+    reviewStatus === 'APPROVED' ? `**Public Page:** [View Listing](${publicUrl})\n` : ''
+
   const messageText = new TextDisplayBuilder().setContent(
     `<:DoggSunglasses:1400113207527477379> **Transfer Complete**\n\n` +
       `<@${targetUser.id}>\n\n` +
       `Your ${entityLabel} has been transferred over! Here are the links and controls to your ${entityLabel}.\n\n` +
       `**Edit:** [Dashboard](${dashboardUrl})\n` +
-      `**Public Page:** [View Listing](${publicUrl}) (only if your ${entityLabel} is live)\n\n` +
+      publicPageLine +
+      '\n' +
       'Let me know if you have any other questions! <:DoggThumbsUp:1400113319905329264>\n\n' +
       `-# Review Status: ${reviewStatus ?? 'None'}`
   )
