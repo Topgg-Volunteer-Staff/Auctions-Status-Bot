@@ -17,6 +17,7 @@ import {
 } from './sendTranscript'
 import { removeThreadStaffTicketReminderPreferences } from './staffTicketReminders'
 import { removeThread } from './trackActivity'
+import { getTranscriptDmOptOuts } from './transcriptDmOptOut'
 
 export type ResolveTicketOptions = {
   client: Client
@@ -185,9 +186,25 @@ export const resolveTicket = async ({
   if (transcriptId) {
     const transcriptUrl = getTranscriptUrl(transcriptId)
 
+    // Opted-out users are only skipped for the DM; they keep access to the
+    // hosted transcript. If the lookup fails, DM everyone rather than no one.
+    const optedOutIds = await getTranscriptDmOptOuts(recipientIds).catch(
+      async (error) => {
+        await sendErrorLog(
+          client,
+          'Failed to load transcript DM opt-outs',
+          error,
+          { threadId: thread.id, threadName: thread.name }
+        ).catch(() => void 0)
+        return new Set<string>()
+      }
+    )
+
     const failedRecipientIds: Array<string> = []
 
     for (const recipientId of recipientIds) {
+      if (optedOutIds.has(recipientId)) continue
+
       try {
         const userForDm = await client.users.fetch(recipientId)
         const dmResult = await sendTranscriptDm(
