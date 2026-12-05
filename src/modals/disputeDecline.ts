@@ -31,6 +31,7 @@ import {
   findRecentBotReviewLog,
   resolveDisputeReviewer,
 } from '../utils/tickets/disputeReviewLogs'
+import { registerDisputeReviewerReminder } from '../utils/tickets/disputeReviewerReminders'
 import { sendErrorLog } from '../utils/errorLogging'
 import {
   fetchTopggBotOwnership,
@@ -388,6 +389,21 @@ export const execute = async (
     type: ChannelType.PrivateThread,
     autoArchiveDuration: 10080,
   })
+
+  if (reviewerId) {
+    await registerDisputeReviewerReminder(
+      thread.id,
+      reviewerId,
+      thread.createdTimestamp ?? Date.now()
+    ).catch((error) => {
+      void sendErrorLog(
+        interaction.client,
+        'dispute.reviewerReminder.register.failed',
+        error,
+        { threadId: thread.id, reviewerId }
+      )
+    })
+  }
 
   const reviewerNotificationsRoleId =
     isSnowflake(roleIds.reviewerNotifications) &&

@@ -22,6 +22,8 @@ import {
   findRecentBotReviewLog,
   resolveDisputeReviewer,
 } from '../utils/tickets/disputeReviewLogs'
+import { registerDisputeReviewerReminder } from '../utils/tickets/disputeReviewerReminders'
+import { sendErrorLog } from '../utils/errorLogging'
 
 export const command = new SlashCommandBuilder()
   .setName('force-dispute-ticket')
@@ -168,6 +170,21 @@ export const execute = async (
   ])
   for (const memberId of membersToAdd) {
     await thread.members.add(memberId)
+  }
+
+  if (reviewer.reviewerId) {
+    await registerDisputeReviewerReminder(
+      thread.id,
+      reviewer.reviewerId,
+      thread.createdTimestamp ?? Date.now()
+    ).catch((error) => {
+      void sendErrorLog(
+        interaction.client,
+        'dispute.reviewerReminder.register.failed',
+        error,
+        { threadId: thread.id, reviewerId: reviewer.reviewerId }
+      )
+    })
   }
 
   const reviewerNotificationsRoleId = interaction.guild.roles.cache.has(

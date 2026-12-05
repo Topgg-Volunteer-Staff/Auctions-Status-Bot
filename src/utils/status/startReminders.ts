@@ -13,6 +13,7 @@ import {
   processLegacyMigrationCleanupBatch,
 } from '../tickets/legacyMigrationCleanup'
 import { checkVerificationCenterBotReminders } from '../verificationCenter/inactiveBotReminders'
+import { checkDisputeReviewerReminders } from '../tickets/disputeReviewerReminders'
 
 export default function startReminders(client: Client) {
   setTimeout(async () => {
@@ -54,6 +55,12 @@ export default function startReminders(client: Client) {
 
   cron.schedule('0 * * * *', () => {
     checkVerificationCenterBotReminders(client).catch(console.error)
+  })
+
+  // Entries that aren't due cost no API calls, so check often to keep each
+  // reminder close to its 24-hour mark.
+  cron.schedule('*/15 * * * *', () => {
+    checkDisputeReviewerReminders(client).catch(console.error)
   })
 
   // Continue the rate-limited legacy migration cleanup in the background.
