@@ -14,6 +14,7 @@ const {
   is14DayStaffResponseAlertDue,
   shouldSend14DayStaffResponseAlertForCategory,
   buildMissingStaffResponseAlertContent,
+  splitStaffResponseAlertsByIdleAlert,
   getAssignedReviewerMentionedUserId,
   getMostActiveRoutedStaffSpeaker,
   getTicketMetadataMentionedUserIds,
@@ -305,7 +306,8 @@ describe('recurring inactive ticket reminders', () => {
           components: [
             {
               type: ComponentType.StringSelect,
-              custom_id: 'extraTicketReminder_thread-id_1725000000999_1526773378055147681',
+              custom_id:
+                'extraTicketReminder_thread-id_1725000000999_1526773378055147681',
               placeholder: 'Extra Reminder (DM)',
               disabled: false,
               options: [
@@ -492,5 +494,18 @@ describe('missing staff response alerts', () => {
     expect(content).toContain('256 open tickets')
     expect(content).toContain('and 241 more')
     expect(content.length).toBeLessThanOrEqual(2000)
+  })
+
+  it('leaves out tickets that already got an idle alert embed in the same run', () => {
+    const covered = { threadId: '111', staffActivityBaseline: 0 }
+    const other = { threadId: '222', staffActivityBaseline: 0 }
+
+    const { toSend, coveredByIdleAlert } = splitStaffResponseAlertsByIdleAlert(
+      [covered, other],
+      new Set(['111'])
+    )
+
+    expect(toSend).toEqual([other])
+    expect(coveredByIdleAlert).toEqual([covered])
   })
 })

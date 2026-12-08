@@ -186,6 +186,7 @@ async function runInactiveThreadCheck(client: Client): Promise<void> {
     const trackedThreadIds = getAllTrackedThreads()
     const now = Date.now()
     const missingStaffResponseAlerts: Array<MissingStaffResponseAlert> = []
+    const threadsAlertedInDefaultChannel = new Set<string>()
 
     for (const threadId of trackedThreadIds) {
       try {
@@ -223,16 +224,17 @@ async function runInactiveThreadCheck(client: Client): Promise<void> {
           shouldSend14DayStaffResponseAlertForCategory(
             getTicketCategory(thread)
           )
-
-        if (
+        const staffResponseAlertDue = Boolean(
           shouldCheck14DayStaffResponse &&
-          staffActivityBaseline &&
-          is14DayStaffResponseAlertDue(
-            now,
-            staffActivityBaseline,
-            has14DayStaffAlertBeenSent(threadId, staffActivityBaseline)
-          )
-        ) {
+            staffActivityBaseline &&
+            is14DayStaffResponseAlertDue(
+              now,
+              staffActivityBaseline,
+              has14DayStaffAlertBeenSent(threadId, staffActivityBaseline)
+            )
+        )
+
+        if (staffResponseAlertDue && staffActivityBaseline) {
           missingStaffResponseAlerts.push({
             threadId,
             staffActivityBaseline,
@@ -277,9 +279,14 @@ async function runInactiveThreadCheck(client: Client): Promise<void> {
             : defaultAlertChannel
 
         if (alertToSend) {
-          const pingModChat =
-            due7DayInterval !== null &&
+          const sendsToDefaultChannel =
             targetAlertChannel.id === defaultAlertChannel.id
+          // A due 14-day staff response alert is folded into this embed (see
+          // splitStaffResponseAlertsByIdleAlert), so the embed must carry the
+          // mod chat ping that the 14-day summary would have sent.
+          const pingModChat =
+            sendsToDefaultChannel &&
+            (due7DayInterval !== null || staffResponseAlertDue)
 
           let alertsSent = await sendInactiveAlert(
             targetAlertChannel,
@@ -288,6 +295,10 @@ async function runInactiveThreadCheck(client: Client): Promise<void> {
             lastRoutedStaff?.memberId ?? null,
             pingModChat
           )
+
+          if (alertsSent && sendsToDefaultChannel) {
+            threadsAlertedInDefaultChannel.add(threadId)
+          }
 
           if (
             lastRoutedStaff?.isTrialReviewer &&
@@ -318,28 +329,55 @@ async function runInactiveThreadCheck(client: Client): Promise<void> {
       }
     }
 
-    if (missingStaffResponseAlerts.length > 0) {
-      const sent = await sendMissingStaffResponseAlerts(
-        defaultAlertChannel,
-        missingStaffResponseAlerts
-      )
+    const { toSend, coveredByIdleAlert } = splitStaffResponseAlertsByIdleAlert(
+      missingStaffResponseAlerts,
+      threadsAlertedInDefaultChannel
+    )
+    const alertsToMark = [...coveredByIdleAlert]
 
-      if (sent) {
-        await mark14DayStaffAlertsSent(
-          missingStaffResponseAlerts.map(
-            ({ threadId, staffActivityBaseline }) => ({
-              threadId,
-              staffActivityAt: staffActivityBaseline,
-            })
-          )
-        )
-      }
+    if (
+      toSend.length > 0 &&
+      (await sendMissingStaffResponseAlerts(defaultAlertChannel, toSend))
+    ) {
+      alertsToMark.push(...toSend)
+    }
+
+    if (alertsToMark.length > 0) {
+      await mark14DayStaffAlertsSent(
+        alertsToMark.map(({ threadId, staffActivityBaseline }) => ({
+          threadId,
+          staffActivityAt: staffActivityBaseline,
+        }))
+      )
     }
 
     await processLegacyMigrationCleanupBatch()
   } catch (error) {
     console.error('Error in checkInactiveThreads:', error)
   }
+}
+
+// A ticket that just got an idle alert embed in the default alerts channel is
+// already in front of mod chat, so listing it again in the 14-day summary
+// would say the same thing twice. Those alerts are still marked as sent.
+export function splitStaffResponseAlertsByIdleAlert<
+  T extends Pick<MissingStaffResponseAlert, 'threadId'>
+>(
+  alerts: Array<T>,
+  threadsAlertedInDefaultChannel: ReadonlySet<string>
+): { toSend: Array<T>; coveredByIdleAlert: Array<T> } {
+  const toSend: Array<T> = []
+  const coveredByIdleAlert: Array<T> = []
+
+  for (const alert of alerts) {
+    if (threadsAlertedInDefaultChannel.has(alert.threadId)) {
+      coveredByIdleAlert.push(alert)
+    } else {
+      toSend.push(alert)
+    }
+  }
+
+  return { toSend, coveredByIdleAlert }
 }
 
 export function buildMissingStaffResponseAlertContent(
