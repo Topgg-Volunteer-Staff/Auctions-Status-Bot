@@ -278,7 +278,7 @@ export const getUserTranscripts = async (
   const doc = await collection.findOne({ _id: userId })
   if (!doc) return []
 
-  return (doc.transcripts ?? [])
+  return doc.transcripts
     .filter((t) => !isTranscriptExpired(t))
     .map((t) => ({
       ...t,

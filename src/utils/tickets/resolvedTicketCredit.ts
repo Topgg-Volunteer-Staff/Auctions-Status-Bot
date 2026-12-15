@@ -86,10 +86,6 @@ const getMemberForMessage = async (
 export const getMostActiveStaffMemberId = async (
   thread: ThreadChannel
 ): Promise<string | null> => {
-  if (!thread.guild) {
-    return null
-  }
-
   const messages = await fetchAllThreadMessages(thread)
   const memberCache = new Map<string, GuildMember | null>()
   const activityByUserId = new Map<string, StaffActivity>()

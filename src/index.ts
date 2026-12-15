@@ -113,10 +113,6 @@ type PersistedStaffBreakNotificationStore = {
   events: Array<StaffBreakNotificationEvent>
 }
 
-type AuditRoleValue = {
-  id?: unknown
-}
-
 type AuditRoleChange = {
   key?: unknown
   new?: unknown
@@ -352,8 +348,13 @@ function auditChangeIncludesRole(
 ): boolean {
   if (change.key !== key || !Array.isArray(change.new)) return false
 
-  return change.new.some((role: AuditRoleValue) => {
-    return role && typeof role === 'object' && role.id === roleId
+  return change.new.some((role: unknown) => {
+    return (
+      typeof role === 'object' &&
+      role !== null &&
+      'id' in role &&
+      role.id === roleId
+    )
   })
 }
 
@@ -975,7 +976,7 @@ client.on('guildMemberRemove', async (member) => {
       channelIds.auctionsTickets
     ) as TextChannel | undefined
 
-    const userThreads: ThreadChannel[] = []
+    const userThreads: Array<ThreadChannel> = []
 
     // Match on the opener ID recorded at ticket creation; thread names go
     // stale when the user changes their username and don't cover every

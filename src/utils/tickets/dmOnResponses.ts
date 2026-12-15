@@ -352,14 +352,14 @@ async function initStore(): Promise<void> {
           normalizedPendingReminder &&
           (!isValidPendingReminder(pref.pendingReminder) ||
             pref.awaitingOpenerResponse !== true ||
-            pref.pendingReminder?.dueAt !== normalizedPendingReminder.dueAt)
+            pref.pendingReminder.dueAt !== normalizedPendingReminder.dueAt)
         ) {
           migrated = true
         }
 
         if (
           pref.pendingReminderClaimedAt !== undefined &&
-          normalizedClaimedAt === null
+          normalizedClaimedAt === undefined
         ) {
           migrated = true
         }
@@ -1013,9 +1013,8 @@ async function sendPendingReminder(threadId: string): Promise<void> {
     )
   )
 
-  let sent = false
   let sendError: unknown = null
-  await queueDm(async () => {
+  const sent = await queueDm(async () => {
     const user = await client.users.fetch(pref.openerId).catch(() => null)
     if (!user) {
       throw new Error('Failed to fetch ticket opener user for DM reminder')
@@ -1026,16 +1025,19 @@ async function sendPendingReminder(threadId: string): Promise<void> {
       flags: COMPONENTS_V2_FLAGS,
       allowedMentions: { parse: [] },
     })
-    sent = true
-  }).catch(async (error) => {
-    sendError = error
-    await reportDmReminderIssue({
-      reason: 'Failed to send DM reminder',
-      threadId,
-      openerId: pref.openerId,
-      error,
-    })
   })
+    .then(() => true)
+    .catch(async (error: unknown) => {
+      sendError = error
+      await reportDmReminderIssue({
+        reason: 'Failed to send DM reminder',
+        threadId,
+        openerId: pref.openerId,
+        error,
+      })
+
+      return false
+    })
 
   const latestPref = ticketDmPreferences.get(threadId)
   if (!latestPref) return
