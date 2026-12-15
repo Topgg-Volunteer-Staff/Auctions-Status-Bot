@@ -34,8 +34,7 @@ const collectionName =
 
 let resolvedTicketsCollectionPromise: Promise<
   Collection<GroupedResolvedTicketDocument>
-> | null =
-  null
+> | null = null
 
 const normalizeIndexValue = (value: unknown): string => {
   if (Array.isArray(value)) {
@@ -100,24 +99,31 @@ const getResolvedTicketsCollection = async (): Promise<
   if (!resolvedTicketsCollectionPromise) {
     resolvedTicketsCollectionPromise = (async () => {
       const db = await getMongoDatabase()
-      const collection = db.collection<GroupedResolvedTicketDocument>(
-        collectionName
+      const collection =
+        db.collection<GroupedResolvedTicketDocument>(collectionName)
+
+      await ensureIndex(
+        collection,
+        { 'tickets.threadId': 1 },
+        {
+          name: 'groupedTickets_threadId_unique',
+          unique: true,
+          partialFilterExpression: {
+            'tickets.threadId': { $exists: true },
+          },
+        }
       )
 
-      await ensureIndex(collection, { 'tickets.threadId': 1 }, {
-        name: 'groupedTickets_threadId_unique',
-        unique: true,
-        partialFilterExpression: {
-          'tickets.threadId': { $exists: true },
-        },
-      })
-
-      await ensureIndex(collection, { 'tickets.resolvedAt': 1 }, {
-        name: 'groupedTickets_resolvedAt_1',
-        partialFilterExpression: {
-          'tickets.resolvedAt': { $exists: true },
-        },
-      })
+      await ensureIndex(
+        collection,
+        { 'tickets.resolvedAt': 1 },
+        {
+          name: 'groupedTickets_resolvedAt_1',
+          partialFilterExpression: {
+            'tickets.resolvedAt': { $exists: true },
+          },
+        }
+      )
 
       return collection
     })()
@@ -303,7 +309,5 @@ export const getResolvedTicketsByUser = async (
       (ticket) =>
         ticket.resolvedAt >= range.start && ticket.resolvedAt <= range.end
     )
-    .sort(
-    (a, b) => b.resolvedAt.getTime() - a.resolvedAt.getTime()
-  )
+    .sort((a, b) => b.resolvedAt.getTime() - a.resolvedAt.getTime())
 }

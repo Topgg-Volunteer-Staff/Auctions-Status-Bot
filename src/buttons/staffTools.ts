@@ -23,7 +23,9 @@ async function isStaff(interaction: ButtonInteraction): Promise<boolean> {
 
   const member =
     interaction.member ??
-    (await interaction.guild.members.fetch(interaction.user.id).catch(() => null))
+    (await interaction.guild.members
+      .fetch(interaction.user.id)
+      .catch(() => null))
   if (!member) return false
 
   return [roleIds.moderator, roleIds.reviewer, roleIds.trialReviewer].some(

@@ -84,7 +84,9 @@ async function resolveDmFailureMessage(
     return 'Failed to send transcript DM'
   }
 
-  const channel = await client.channels.fetch(channelIds.modTickets).catch(() => null)
+  const channel = await client.channels
+    .fetch(channelIds.modTickets)
+    .catch(() => null)
   if (!channel || !('guild' in channel) || !channel.guild) {
     return 'Failed to send transcript DM (user likely left the server)'
   }

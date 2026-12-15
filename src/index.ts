@@ -846,7 +846,6 @@ client.on('clientReady', async (readyClient) => {
 
 commandHandler(client)
 
-
 client.on('threadCreate', async (thread) => {
   if (
     (thread.parent?.id !== channelIds.modTickets &&

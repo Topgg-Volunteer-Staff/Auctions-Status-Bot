@@ -539,7 +539,9 @@ function describeDmDeliveryStatus(
 ): string | null {
   if (!status) return null
 
-  const lastAttempt = `last attempt: <t:${Math.floor(status.attemptedAt / 1000)}:R>`
+  const lastAttempt = `last attempt: <t:${Math.floor(
+    status.attemptedAt / 1000
+  )}:R>`
   if (status.state === 'active') {
     return `Actively Sending DMs (${lastAttempt})`
   }
@@ -566,8 +568,8 @@ export function buildDmNotificationsLine(
   const stateText = enabled
     ? 'On'
     : inheritedDisabled
-      ? 'Off (global setting)'
-      : 'Off'
+    ? 'Off (global setting)'
+    : 'Off'
   const deliveryText = describeDmDeliveryStatus(status)
   return `${DM_NOTIFICATIONS_LINE_PREFIX}${stateText}${
     deliveryText ? ` · ${deliveryText}` : ''
@@ -1305,11 +1307,13 @@ export function createConsolidatedDisputePanel(
   const dmStatusLine = enabled
     ? `<@${openerId}> has opted in for DM responses.`
     : inheritedDisabled
-      ? `<@${openerId}> opted out of ticket DMs.`
-      : `<@${openerId}> has opted out of DM responses.`
+    ? `<@${openerId}> opted out of ticket DMs.`
+    : `<@${openerId}> has opted out of DM responses.`
 
   const deliveryStatusLine = buildDmDeliveryStatusLine(status)
-  const deliveryStatusText = deliveryStatusLine ? `\n\n${deliveryStatusLine}` : ''
+  const deliveryStatusText = deliveryStatusLine
+    ? `\n\n${deliveryStatusLine}`
+    : ''
 
   const declineDetailsLines = [
     `Reviewer: ${reviewerName}`,

@@ -1,10 +1,4 @@
-import {
-  Client,
-  Guild,
-  GuildMember,
-  Role,
-  Snowflake,
-} from 'discord.js'
+import { Client, Guild, GuildMember, Role, Snowflake } from 'discord.js'
 
 import {
   loadMongoBackedJson,
@@ -102,7 +96,10 @@ async function fetchMember(
   return guild.members.fetch(userId).catch(() => null)
 }
 
-async function fetchRole(guild: Guild, roleId: Snowflake): Promise<Role | null> {
+async function fetchRole(
+  guild: Guild,
+  roleId: Snowflake
+): Promise<Role | null> {
   return guild.roles.fetch(roleId).catch(() => null)
 }
 
@@ -111,7 +108,11 @@ async function deleteEntry(key: string): Promise<void> {
   tempRoleEntries.delete(key)
   await queuePersist().catch((error) => {
     if (!tempRoleClient) return
-    void sendMongoErrorLog(tempRoleClient, 'tempRole.persist.delete.failed', error)
+    void sendMongoErrorLog(
+      tempRoleClient,
+      'tempRole.persist.delete.failed',
+      error
+    )
   })
 }
 
@@ -266,7 +267,9 @@ export function parseTempRoleDuration(input: string): number | null {
   return totalMs
 }
 
-export async function createOrReplaceTempRole(entry: TempRoleEntry): Promise<void> {
+export async function createOrReplaceTempRole(
+  entry: TempRoleEntry
+): Promise<void> {
   if (!tempRoleClient) {
     throw new Error('Temp role store has not been initialized yet.')
   }
@@ -276,7 +279,11 @@ export async function createOrReplaceTempRole(entry: TempRoleEntry): Promise<voi
   scheduleRemoval(entry)
 
   await queuePersist().catch((error) => {
-    void sendMongoErrorLog(tempRoleClient as Client, 'tempRole.persist.failed', error)
+    void sendMongoErrorLog(
+      tempRoleClient as Client,
+      'tempRole.persist.failed',
+      error
+    )
     throw error
   })
 }

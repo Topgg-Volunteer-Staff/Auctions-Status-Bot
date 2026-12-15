@@ -25,7 +25,9 @@ async function main(): Promise<void> {
   const info = await fetchTopggEntityModPanelInfo(discordId, type)
 
   if (!info) {
-    console.log(`No internal ID found (${type.toLowerCase()} is not listed on Top.gg).`)
+    console.log(
+      `No internal ID found (${type.toLowerCase()} is not listed on Top.gg).`
+    )
     return
   }
 

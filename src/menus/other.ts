@@ -94,7 +94,12 @@ export const execute = async (
   interaction: StringSelectMenuInteraction
 ) => {
   if (!interaction.inCachedGuild()) return
-  if (await promptAlertConfirmationIfActive(interaction, 'confirmTicketAlert_other'))
+  if (
+    await promptAlertConfirmationIfActive(
+      interaction,
+      'confirmTicketAlert_other'
+    )
+  )
     return
 
   await interaction.showModal(buildOtherModal())

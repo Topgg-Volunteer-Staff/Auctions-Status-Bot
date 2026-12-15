@@ -52,7 +52,6 @@ export function extractDisputeOwnerId(content: string): string | null {
   return content.match(/<@!?(\d{10,30})>/)?.[1] ?? null
 }
 
-
 export const modal = {
   name: 'disputeDecline',
 }
@@ -210,7 +209,9 @@ export const execute = async (
         allowedMentions: {
           parse: [],
           users: isSnowflake(interaction.user.id) ? [interaction.user.id] : [],
-          roles: reviewerNotificationsRoleId ? [reviewerNotificationsRoleId] : [],
+          roles: reviewerNotificationsRoleId
+            ? [reviewerNotificationsRoleId]
+            : [],
         },
       })
     }
@@ -227,7 +228,9 @@ export const execute = async (
       .setAccentColor(0xff3366)
       .addTextDisplayComponents(
         new TextDisplayBuilder().setContent(notificationContent),
-        new TextDisplayBuilder().setContent(`## ${disputeTitle} - ${interaction.user.username}`),
+        new TextDisplayBuilder().setContent(
+          `## ${disputeTitle} - ${interaction.user.username}`
+        ),
         new TextDisplayBuilder().setContent(
           [
             '**Bot ID:** `' + disputeID + '`',
@@ -426,9 +429,7 @@ export const execute = async (
         }`
       : ` ${reviewerNotificationsMention} no valid reviewer - please investigate.`
   }`
-  const openerRelationship = openedByOwner
-    ? 'Owner'
-    : 'Top.gg team member'
+  const openerRelationship = openedByOwner ? 'Owner' : 'Top.gg team member'
 
   const alertContainer = createCustomAlertContainer()
 
@@ -471,7 +472,9 @@ export const execute = async (
     .setAccentColor(0xff3366)
     .addTextDisplayComponents(
       new TextDisplayBuilder().setContent(notificationContent),
-      new TextDisplayBuilder().setContent(`## ${disputeTitle} - ${interaction.user.username}`),
+      new TextDisplayBuilder().setContent(
+        `## ${disputeTitle} - ${interaction.user.username}`
+      ),
       new TextDisplayBuilder().setContent(
         [
           '**Bot ID:** `' + disputeID + '`',

@@ -123,7 +123,10 @@ export async function listTrialReviewerMentors(): Promise<
 > {
   const { map } = await loadStore()
   return Object.entries(map)
-    .filter(([reviewerId, mentorId]) => isSnowflake(reviewerId) && isSnowflake(mentorId))
+    .filter(
+      ([reviewerId, mentorId]) =>
+        isSnowflake(reviewerId) && isSnowflake(mentorId)
+    )
     .map(([reviewerId, mentorId]) => ({ reviewerId, mentorId }))
     .sort((a, b) => a.reviewerId.localeCompare(b.reviewerId))
 }

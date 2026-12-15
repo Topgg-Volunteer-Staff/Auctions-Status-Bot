@@ -1,8 +1,4 @@
-import {
-  Client,
-  StringSelectMenuInteraction,
-  MessageFlags,
-} from 'discord.js'
+import { Client, StringSelectMenuInteraction, MessageFlags } from 'discord.js'
 import { getTranscriptById } from '../utils/db/transcripts'
 import { createTranscriptPanel } from '../utils/tickets/sendTranscript'
 import { getTranscriptUrl } from '../utils/webServer'
@@ -61,14 +57,18 @@ export const execute = async (
       if (!interaction.replied && !interaction.deferred) {
         await interaction.reply({
           components: [
-            createErrorPanel('Failed to open transcript. Please try again later.'),
+            createErrorPanel(
+              'Failed to open transcript. Please try again later.'
+            ),
           ],
           flags: MessageFlags.Ephemeral,
         })
       } else {
         await interaction.editReply({
           components: [
-            createErrorPanel('Failed to open transcript. Please try again later.'),
+            createErrorPanel(
+              'Failed to open transcript. Please try again later.'
+            ),
           ],
         })
       }
