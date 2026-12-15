@@ -34,8 +34,9 @@ jobs:
       - name: Run lint check
         run: npm run lint
 
-      - name: Run tests
-        run: npm run test
-
+      # The specs load the compiled code from dist/, so build first
       - name: Run build
         run: npm run build
+
+      - name: Run tests
+        run: npm run test
