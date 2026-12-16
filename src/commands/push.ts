@@ -76,7 +76,9 @@ export const execute = async (
 ): Promise<void> => {
   if (!hasPushAccess(interaction)) {
     await interaction.reply({
-      components: [createErrorPanel('You do not have permission to use this command!')],
+      components: [
+        createErrorPanel('You do not have permission to use this command!'),
+      ],
       flags: COMPONENTS_V2_EPHEMERAL_FLAGS,
     })
     return
@@ -119,7 +121,9 @@ export const execute = async (
       await interaction.editReply({
         components: [
           createErrorPanel(
-            `${entityLabel === 'server' ? 'Server' : 'Bot'} not found on Top.gg`,
+            `${
+              entityLabel === 'server' ? 'Server' : 'Bot'
+            } not found on Top.gg`,
             `No listing found for ${entityLabel} ID \`${id}\`.`
           ),
         ],
@@ -136,10 +140,15 @@ export const execute = async (
     }
     reviewStatus = modPanelInfo.reviewStatus
   } catch (error) {
-    await sendErrorLog(interaction.client, 'push.modPanelLookup.failed', error, {
-      id,
-      type: sub,
-    })
+    await sendErrorLog(
+      interaction.client,
+      'push.modPanelLookup.failed',
+      error,
+      {
+        id,
+        type: sub,
+      }
+    )
 
     await interaction.editReply({
       components: [
@@ -176,7 +185,9 @@ export const execute = async (
   // The public listing only resolves once the entity has been approved;
   // for DRAFT / IN_REVIEW entities the link would 404, so leave it out.
   const publicPageLine =
-    reviewStatus === 'APPROVED' ? `**Public Page:** [View Listing](${publicUrl})\n` : ''
+    reviewStatus === 'APPROVED'
+      ? `**Public Page:** [View Listing](${publicUrl})\n`
+      : ''
 
   const messageText = new TextDisplayBuilder().setContent(
     `<:DoggSunglasses:1400113207527477379> **Transfer Complete**\n\n` +

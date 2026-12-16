@@ -86,7 +86,10 @@ export const loadMongoBackedJson = async <T>(
       return existing.data as T
     }
   } catch (error) {
-    console.error(`[mongo-store] Failed to read ${storeKey} from MongoDB:`, error)
+    console.error(
+      `[mongo-store] Failed to read ${storeKey} from MongoDB:`,
+      error
+    )
     if (options?.throwOnError) throw error
     return defaultValue
   }

@@ -30,7 +30,12 @@ export const execute = async (
   }
 
   const enabled = action === 'enable'
-  await setTicketDmResponses(interaction.channel.id, openerId, enabled, 'global')
+  await setTicketDmResponses(
+    interaction.channel.id,
+    openerId,
+    enabled,
+    'global'
+  )
 
   await interaction.update({
     content: enabled

@@ -68,7 +68,9 @@ async function persistState(): Promise<void> {
   }
 }
 
-export async function initializeCustomAlertStore(client: Client): Promise<void> {
+export async function initializeCustomAlertStore(
+  client: Client
+): Promise<void> {
   alertClient = client
   if (initPromise) return initPromise
 

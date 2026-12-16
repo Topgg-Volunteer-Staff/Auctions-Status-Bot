@@ -74,7 +74,10 @@ const botOwnershipCache = new Map<
     team: TopggBotTeam | null
   }>
 >()
-const entityModPanelInfoCache = new Map<string, CacheEntry<TopggBotModPanelInfo>>()
+const entityModPanelInfoCache = new Map<
+  string,
+  CacheEntry<TopggBotModPanelInfo>
+>()
 
 const USER_TEAMS_QUERY = `
   query UserTeams($id: String!) {

@@ -66,8 +66,10 @@ async function resolveDmFailureMessage(
     return 'The ticket was created, but I could not DM the user about it.'
   }
 
-  const channel = await client.channels.fetch(channelIds.modTickets).catch(() => null)
-  if (!channel || !('guild' in channel) || !channel.guild) {
+  const channel = await client.channels
+    .fetch(channelIds.modTickets)
+    .catch(() => null)
+  if (!channel || !('guild' in channel)) {
     return 'The ticket was created, but I could not DM the user about it. They likely have left the server.'
   }
 
@@ -241,7 +243,8 @@ export const execute = async (
           dmError
         )
       } else {
-        dmFailureMessage = 'The ticket was created, but I could not DM the user about it.'
+        dmFailureMessage =
+          'The ticket was created, but I could not DM the user about it.'
         console.error(
           'Failed to DM contacted user about ticket creation:',
           dmError

@@ -51,7 +51,8 @@ export const execute = async (
     interaction.user.id !== request.lastStaffMemberId
   ) {
     await interaction.reply({
-      content: 'Only the staff member mentioned in this alert can set an extra reminder.',
+      content:
+        'Only the staff member mentioned in this alert can set an extra reminder.',
       flags: MessageFlags.Ephemeral,
     })
     return

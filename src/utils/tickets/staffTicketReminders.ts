@@ -180,7 +180,9 @@ function normalizePendingReminder(value: unknown): PendingStaffReminder | null {
   }
 }
 
-function isValidExtraTicketReminder(value: unknown): value is ExtraTicketReminder {
+function isValidExtraTicketReminder(
+  value: unknown
+): value is ExtraTicketReminder {
   if (!isObject(value)) return false
 
   return (
@@ -285,10 +287,13 @@ async function initStore(): Promise<void> {
   initPromise = (async () => {
     const [parsedThreadPrefs, parsedGlobalPrefs, parsedExtraReminders] =
       await Promise.all([
-      loadMongoBackedJson<unknown>(STAFF_TICKET_REMINDER_STORE_KEY, {}),
-      loadMongoBackedJson<unknown>(STAFF_TICKET_REMINDER_GLOBAL_STORE_KEY, {}),
-      loadMongoBackedJson<unknown>(EXTRA_TICKET_REMINDER_STORE_KEY, {}),
-    ])
+        loadMongoBackedJson<unknown>(STAFF_TICKET_REMINDER_STORE_KEY, {}),
+        loadMongoBackedJson<unknown>(
+          STAFF_TICKET_REMINDER_GLOBAL_STORE_KEY,
+          {}
+        ),
+        loadMongoBackedJson<unknown>(EXTRA_TICKET_REMINDER_STORE_KEY, {}),
+      ])
 
     reminderPreferences.clear()
     globalReminderPreferences.clear()
@@ -712,7 +717,9 @@ async function sendExtraTicketReminder(
     await queueDm(async () => {
       const user = await client.users.fetch(reminder.userId).catch(() => null)
       if (!user) {
-        throw new Error('Failed to fetch staff member for extra ticket reminder')
+        throw new Error(
+          'Failed to fetch staff member for extra ticket reminder'
+        )
       }
 
       await user.send(buildExtraTicketReminderMessage(reminder))

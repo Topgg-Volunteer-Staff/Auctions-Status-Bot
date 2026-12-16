@@ -36,7 +36,9 @@ const backfillAssetThreadIds = async (bucketDb: Db): Promise<void> => {
     )
   }
 
-  await files.updateMany(unlinkedFilter, { $set: { 'metadata.threadId': null } })
+  await files.updateMany(unlinkedFilter, {
+    $set: { 'metadata.threadId': null },
+  })
 }
 
 const getBucket = async (): Promise<GridFSBucket> => {
@@ -122,7 +124,9 @@ export const openTranscriptAssetDownloadStream = async (
     filename: file.filename,
     length: file.length,
     threadId:
-      typeof file.metadata?.threadId === 'string' ? file.metadata.threadId : null,
+      typeof file.metadata?.threadId === 'string'
+        ? file.metadata.threadId
+        : null,
   }
 }
 

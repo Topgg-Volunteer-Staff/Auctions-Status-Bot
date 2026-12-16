@@ -352,14 +352,14 @@ async function initStore(): Promise<void> {
           normalizedPendingReminder &&
           (!isValidPendingReminder(pref.pendingReminder) ||
             pref.awaitingOpenerResponse !== true ||
-            pref.pendingReminder?.dueAt !== normalizedPendingReminder.dueAt)
+            pref.pendingReminder.dueAt !== normalizedPendingReminder.dueAt)
         ) {
           migrated = true
         }
 
         if (
           pref.pendingReminderClaimedAt !== undefined &&
-          normalizedClaimedAt === null
+          normalizedClaimedAt === undefined
         ) {
           migrated = true
         }
@@ -539,7 +539,9 @@ function describeDmDeliveryStatus(
 ): string | null {
   if (!status) return null
 
-  const lastAttempt = `last attempt: <t:${Math.floor(status.attemptedAt / 1000)}:R>`
+  const lastAttempt = `last attempt: <t:${Math.floor(
+    status.attemptedAt / 1000
+  )}:R>`
   if (status.state === 'active') {
     return `Actively Sending DMs (${lastAttempt})`
   }
@@ -566,8 +568,8 @@ export function buildDmNotificationsLine(
   const stateText = enabled
     ? 'On'
     : inheritedDisabled
-      ? 'Off (global setting)'
-      : 'Off'
+    ? 'Off (global setting)'
+    : 'Off'
   const deliveryText = describeDmDeliveryStatus(status)
   return `${DM_NOTIFICATIONS_LINE_PREFIX}${stateText}${
     deliveryText ? ` · ${deliveryText}` : ''
@@ -1011,9 +1013,8 @@ async function sendPendingReminder(threadId: string): Promise<void> {
     )
   )
 
-  let sent = false
   let sendError: unknown = null
-  await queueDm(async () => {
+  const sent = await queueDm(async () => {
     const user = await client.users.fetch(pref.openerId).catch(() => null)
     if (!user) {
       throw new Error('Failed to fetch ticket opener user for DM reminder')
@@ -1024,16 +1025,19 @@ async function sendPendingReminder(threadId: string): Promise<void> {
       flags: COMPONENTS_V2_FLAGS,
       allowedMentions: { parse: [] },
     })
-    sent = true
-  }).catch(async (error) => {
-    sendError = error
-    await reportDmReminderIssue({
-      reason: 'Failed to send DM reminder',
-      threadId,
-      openerId: pref.openerId,
-      error,
-    })
   })
+    .then(() => true)
+    .catch(async (error: unknown) => {
+      sendError = error
+      await reportDmReminderIssue({
+        reason: 'Failed to send DM reminder',
+        threadId,
+        openerId: pref.openerId,
+        error,
+      })
+
+      return false
+    })
 
   const latestPref = ticketDmPreferences.get(threadId)
   if (!latestPref) return
@@ -1305,11 +1309,13 @@ export function createConsolidatedDisputePanel(
   const dmStatusLine = enabled
     ? `<@${openerId}> has opted in for DM responses.`
     : inheritedDisabled
-      ? `<@${openerId}> opted out of ticket DMs.`
-      : `<@${openerId}> has opted out of DM responses.`
+    ? `<@${openerId}> opted out of ticket DMs.`
+    : `<@${openerId}> has opted out of DM responses.`
 
   const deliveryStatusLine = buildDmDeliveryStatusLine(status)
-  const deliveryStatusText = deliveryStatusLine ? `\n\n${deliveryStatusLine}` : ''
+  const deliveryStatusText = deliveryStatusLine
+    ? `\n\n${deliveryStatusLine}`
+    : ''
 
   const declineDetailsLines = [
     `Reviewer: ${reviewerName}`,

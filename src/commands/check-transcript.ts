@@ -39,13 +39,17 @@ export const command = new SlashCommandBuilder()
   .addStringOption((option) =>
     option
       .setName('user-id')
-      .setDescription('The Discord user ID to search for (if they left the server)')
+      .setDescription(
+        'The Discord user ID to search for (if they left the server)'
+      )
       .setRequired(false)
   )
   .addStringOption((option) =>
     option
       .setName('thread-id')
-      .setDescription('Look up a single transcript directly by its ticket thread ID')
+      .setDescription(
+        'Look up a single transcript directly by its ticket thread ID'
+      )
       .setRequired(false)
   )
 
@@ -54,7 +58,9 @@ const hasTranscriptAccess = (
 ): boolean => {
   if (!interaction.inCachedGuild()) return false
 
-  if (interaction.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) {
+  if (
+    interaction.member.permissions.has(PermissionsBitField.Flags.ManageMessages)
+  ) {
     return true
   }
 
@@ -82,7 +88,9 @@ export const execute = async (
 ): Promise<void> => {
   if (!hasTranscriptAccess(interaction)) {
     await interaction.reply({
-      components: [createErrorPanel('You do not have permission to use this command!')],
+      components: [
+        createErrorPanel('You do not have permission to use this command!'),
+      ],
       flags: COMPONENTS_V2_EPHEMERAL_FLAGS,
     })
     return
@@ -122,7 +130,9 @@ export const execute = async (
 
       if (!transcript) {
         await interaction.editReply({
-          components: [createErrorPanel('No transcript found for that thread ID.')],
+          components: [
+            createErrorPanel('No transcript found for that thread ID.'),
+          ],
           flags: COMPONENTS_V2_FLAGS,
         })
         return
@@ -143,20 +153,33 @@ export const execute = async (
     } catch (error) {
       console.error('Failed to check transcript by thread ID:', error)
 
-      await sendErrorLog(client, 'Failed to check transcript by thread ID', error, {
-        threadId: threadIdOption,
-      })
+      await sendErrorLog(
+        client,
+        'Failed to check transcript by thread ID',
+        error,
+        {
+          threadId: threadIdOption,
+        }
+      )
 
       const errorReply = {
         components: [
-          createErrorPanel('Failed to retrieve transcript. Please try again later.'),
+          createErrorPanel(
+            'Failed to retrieve transcript. Please try again later.'
+          ),
         ],
       }
 
       if (!interaction.replied && !interaction.deferred) {
-        await interaction.reply({ ...errorReply, flags: COMPONENTS_V2_EPHEMERAL_FLAGS })
+        await interaction.reply({
+          ...errorReply,
+          flags: COMPONENTS_V2_EPHEMERAL_FLAGS,
+        })
       } else {
-        await interaction.editReply({ ...errorReply, flags: COMPONENTS_V2_FLAGS })
+        await interaction.editReply({
+          ...errorReply,
+          flags: COMPONENTS_V2_FLAGS,
+        })
       }
     }
 
@@ -180,9 +203,7 @@ export const execute = async (
 
     if (transcripts.length === 0) {
       await interaction.editReply({
-        components: [
-          createErrorPanel('No transcripts found for this user.'),
-        ],
+        components: [createErrorPanel('No transcripts found for this user.')],
         flags: COMPONENTS_V2_FLAGS,
       })
       return
@@ -200,7 +221,9 @@ export const execute = async (
     // system looks transcripts up by, so it's what the select value carries.
     const selectOptions = shownTranscripts.map((transcript) => ({
       label: transcript.threadName.substring(0, 100),
-      description: `${describeTicketType(transcript)} • ${formatResolvedDate(transcript.resolvedAt)}`,
+      description: `${describeTicketType(transcript)} • ${formatResolvedDate(
+        transcript.resolvedAt
+      )}`,
       value: transcript.transcriptId,
     }))
 
@@ -209,7 +232,9 @@ export const execute = async (
       .setPlaceholder('Select a transcript to view')
       .addOptions(selectOptions)
 
-    const row = new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(selectMenu)
+    const row = new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
+      selectMenu
+    )
 
     const summaryEmbed = new EmbedBuilder()
       .setTitle('📋 Ticket Transcripts')
@@ -235,12 +260,17 @@ export const execute = async (
 
     const errorReply = {
       components: [
-        createErrorPanel('Failed to retrieve transcripts. Please try again later.'),
+        createErrorPanel(
+          'Failed to retrieve transcripts. Please try again later.'
+        ),
       ],
     }
 
     if (!interaction.replied && !interaction.deferred) {
-      await interaction.reply({ ...errorReply, flags: COMPONENTS_V2_EPHEMERAL_FLAGS })
+      await interaction.reply({
+        ...errorReply,
+        flags: COMPONENTS_V2_EPHEMERAL_FLAGS,
+      })
     } else {
       await interaction.editReply({ ...errorReply, flags: COMPONENTS_V2_FLAGS })
     }

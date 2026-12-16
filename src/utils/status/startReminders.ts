@@ -12,7 +12,6 @@ import {
   enqueueLegacyMigrationCheck,
   processLegacyMigrationCleanupBatch,
 } from '../tickets/legacyMigrationCleanup'
-import { checkVerificationCenterBotReminders } from '../verificationCenter/inactiveBotReminders'
 import { checkDisputeReviewerReminders } from '../tickets/disputeReviewerReminders'
 
 export default function startReminders(client: Client) {
@@ -45,16 +44,8 @@ export default function startReminders(client: Client) {
     }
   }, 5000)
 
-  setTimeout(() => {
-    checkVerificationCenterBotReminders(client).catch(console.error)
-  }, 10_000)
-
   cron.schedule('0 * * * *', () => {
     checkInactiveThreads(client).catch(console.error)
-  })
-
-  cron.schedule('0 * * * *', () => {
-    checkVerificationCenterBotReminders(client).catch(console.error)
   })
 
   // Entries that aren't due cost no API calls, so check often to keep each

@@ -21,10 +21,7 @@ export const button = {
 async function isStaff(interaction: ButtonInteraction): Promise<boolean> {
   if (!interaction.inCachedGuild()) return false
 
-  const member =
-    interaction.member ??
-    (await interaction.guild.members.fetch(interaction.user.id).catch(() => null))
-  if (!member) return false
+  const member = interaction.member
 
   return [roleIds.moderator, roleIds.reviewer, roleIds.trialReviewer].some(
     (id) => member.roles.cache.has(id)

@@ -76,7 +76,9 @@ const getMemberForMessage = async (
     return memberFromMessage
   }
 
-  const fetchedMember = await guild.members.fetch(message.author.id).catch(() => null)
+  const fetchedMember = await guild.members
+    .fetch(message.author.id)
+    .catch(() => null)
   memberCache.set(message.author.id, fetchedMember)
   return fetchedMember
 }
@@ -84,10 +86,6 @@ const getMemberForMessage = async (
 export const getMostActiveStaffMemberId = async (
   thread: ThreadChannel
 ): Promise<string | null> => {
-  if (!thread.guild) {
-    return null
-  }
-
   const messages = await fetchAllThreadMessages(thread)
   const memberCache = new Map<string, GuildMember | null>()
   const activityByUserId = new Map<string, StaffActivity>()

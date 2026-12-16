@@ -55,7 +55,10 @@ export const command = new SlashCommandBuilder()
           .setMaxLength(1000)
       )
       .addStringOption((option) =>
-        option.setName('title').setDescription('Optional new heading').setMaxLength(100)
+        option
+          .setName('title')
+          .setDescription('Optional new heading')
+          .setMaxLength(100)
       )
   )
   .addSubcommand((sub) =>
@@ -110,7 +113,10 @@ export const execute = async (
     if (!message) {
       await interaction.reply({
         components: [
-          createErrorPanel('Invalid message', 'The alert message cannot be empty.'),
+          createErrorPanel(
+            'Invalid message',
+            'The alert message cannot be empty.'
+          ),
         ],
         flags: COMPONENTS_V2_EPHEMERAL_FLAGS,
       })

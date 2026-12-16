@@ -37,7 +37,8 @@ export const getTranscriptExpiryCutoff = (now = new Date()): Date =>
 // to make expiry exact rather than "up to an hour late".
 const isTranscriptExpired = (
   transcript: Pick<StoredTranscript, 'resolvedAt'>
-): boolean => transcript.resolvedAt.getTime() < getTranscriptExpiryCutoff().getTime()
+): boolean =>
+  transcript.resolvedAt.getTime() < getTranscriptExpiryCutoff().getTime()
 
 type TranscriptDocument = {
   _id: string
@@ -47,8 +48,9 @@ type TranscriptDocument = {
 const collectionName =
   process.env.MONGODB_TRANSCRIPTS_COLLECTION ?? 'ticketTranscripts'
 
-let transcriptsCollectionPromise: Promise<Collection<TranscriptDocument>> | null =
-  null
+let transcriptsCollectionPromise: Promise<
+  Collection<TranscriptDocument>
+> | null = null
 
 const generateTranscriptId = (): string => randomUUID()
 
@@ -62,9 +64,10 @@ const hasEquivalentIndex = async (
 
     return existingIndexes.some((index) => {
       const indexKeys = index.key as Record<string, unknown>
-      const indexPartialFilter = ('partialFilterExpression' in index
-        ? index.partialFilterExpression
-        : null) ?? null
+      const indexPartialFilter =
+        ('partialFilterExpression' in index
+          ? index.partialFilterExpression
+          : null) ?? null
 
       return (
         JSON.stringify(indexKeys) === JSON.stringify(keys) &&
@@ -128,28 +131,40 @@ const getTranscriptsCollection = async (): Promise<
 
       await backfillMissingTranscriptIds(collection)
 
-      await ensureIndex(collection, { 'transcripts.threadId': 1 }, {
-        name: 'transcripts_threadId_unique',
-        unique: true,
-        partialFilterExpression: {
-          'transcripts.threadId': { $exists: true },
-        },
-      })
+      await ensureIndex(
+        collection,
+        { 'transcripts.threadId': 1 },
+        {
+          name: 'transcripts_threadId_unique',
+          unique: true,
+          partialFilterExpression: {
+            'transcripts.threadId': { $exists: true },
+          },
+        }
+      )
 
-      await ensureIndex(collection, { 'transcripts.generatedAt': -1 }, {
-        name: 'transcripts_generatedAt_desc',
-        partialFilterExpression: {
-          'transcripts.generatedAt': { $exists: true },
-        },
-      })
+      await ensureIndex(
+        collection,
+        { 'transcripts.generatedAt': -1 },
+        {
+          name: 'transcripts_generatedAt_desc',
+          partialFilterExpression: {
+            'transcripts.generatedAt': { $exists: true },
+          },
+        }
+      )
 
-      await ensureIndex(collection, { 'transcripts.transcriptId': 1 }, {
-        name: 'transcripts_transcriptId_unique',
-        unique: true,
-        partialFilterExpression: {
-          'transcripts.transcriptId': { $exists: true },
-        },
-      })
+      await ensureIndex(
+        collection,
+        { 'transcripts.transcriptId': 1 },
+        {
+          name: 'transcripts_transcriptId_unique',
+          unique: true,
+          partialFilterExpression: {
+            'transcripts.transcriptId': { $exists: true },
+          },
+        }
+      )
 
       return collection
     })()
@@ -263,7 +278,7 @@ export const getUserTranscripts = async (
   const doc = await collection.findOne({ _id: userId })
   if (!doc) return []
 
-  return (doc.transcripts ?? [])
+  return doc.transcripts
     .filter((t) => !isTranscriptExpired(t))
     .map((t) => ({
       ...t,
@@ -302,7 +317,9 @@ export const getTranscriptById = async (
 
   if (!doc) return null
 
-  const transcript = doc.transcripts.find((t) => t.transcriptId === transcriptId)
+  const transcript = doc.transcripts.find(
+    (t) => t.transcriptId === transcriptId
+  )
   if (!transcript || isTranscriptExpired(transcript)) return null
 
   return {

@@ -198,11 +198,11 @@ const syncCommands = async (
       if (!r) return true
 
       const localType = localJson.type ?? 1
-      const remoteType = r.type ?? 1
+      const remoteType = r.type
       if (localType !== remoteType) return true
 
       if ('description' in r) {
-        const localDesc = localJson.description ?? ''
+        const localDesc = localJson.description
         if (r.description !== localDesc) return true
       }
 
